@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Real Money Game</title>
+<style>
+  :root{font-family:"Segoe UI",Roboto,Arial,sans-serif;}
+  body{margin:0;background:#f5f6fa;color:#222}
+  .container{max-width:900px;margin:18px auto;padding:16px;}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo .ico{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,#ff8a00,#ffcd4a);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+  .title{font-size:20px;font-weight:700}
+  .rules{font-size:13px;color:#666}
+  .card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 18px rgba(20,20,40,0.06);}
+  .balance-row{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:10px}
+  .balance{font-weight:700}
+  .btn{padding:8px 14px;border-radius:10px;background:#fff;border:1px solid #eee;cursor:pointer}
+  .btn.primary{background:linear-gradient(90deg,#3ec2ff,#1e9fff);color:#fff;border:none}
+  /* timer full line */
+  .timer-line{margin-top:10px;padding:10px;text-align:center;font-weight:700;font-size:18px;background:#f0f0f0;border-radius:10px}
+  /* 4 colors 2x2 */
+  .colors{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+  .color-card{padding:16px;border-radius:12px;color:#fff;font-weight:700;text-align:center;cursor:pointer}
+  .c-green{background:linear-gradient(90deg,#2ecc71,#27ae60)}
+  .c-violet{background:linear-gradient(90deg,#6c5ce7,#8e7bff)}
+  .c-red{background:linear-gradient(90deg,#ff6b6b,#ff4d4d)}
+  .c-yellow{background:linear-gradient(90deg,#ffd166,#ffb84d);color:#333}
+  /* numbers */
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}
+  .num-btn{background:#001f54;color:#fff;border-radius:12px;padding:16px;text-align:center;font-size:22px;font-weight:800;cursor:pointer}
+  /* gold/silver */
+  .gold-silver{display:flex;gap:12px;margin-top:12px}
+  .gs{flex:1;padding:16px;border-radius:12px;text-align:center;font-weight:800;cursor:pointer}
+  .gold{background:linear-gradient(90deg,#ffd36b,#ffb84d);color:#2b2b2b}
+  .silver{background:linear-gradient(90deg,#e6eef7,#cdd6df);color:#2b2b2b}
+  /* history */
+  .history{margin-top:12px;max-height:200px;overflow:auto}
+  .history-item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;background:#fafafa;margin-bottom:8px;border-left:6px solid #eee}
+  .badge{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
+  /* bottom sheet */
+  .sheet{position:fixed;left:0;right:0;bottom:-100%;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,0.2);padding:20px;transition:bottom .3s}
+  .sheet.active{bottom:0}
+  .sheet input{width:100%;padding:12px;font-size:16px;margin:10px 0;border:1px solid #ccc;border-radius:8px}
+  .sheet button{padding:12px 16px;background:#ff8a00;color:#fff;border:none;border-radius:10px;font-size:16px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo"><div class="ico">RM</div><div class="title">Real Money</div></div>
+    <div class="rules">Rules</div>
+  </header>
+
+  <div class="card">
+    <div class="balance-row">
+      <div class="balance">Balance: <span id="balanceVal">10000</span></div>
+      <button class="btn primary" onclick="depositDemo()">Deposit</button>
+    </div>
+
+    <!-- Timer -->
+    <div class="timer-line" id="timer">01:00:00</div>
+
+    <div class="colors">
+      <div class="color-card c-green" onclick="openSheet('Green',3)">Green (3x)</div>
+      <div class="color-card c-violet" onclick="openSheet('Violet',3)">Violet (3x)</div>
+      <div class="color-card c-red" onclick="openSheet('Red',3)">Red (3x)</div>
+      <div class="color-card c-yellow" onclick="openSheet('Yellow',3)">Yellow (3x)</div>
+    </div>
+
+    <div class="grid">
+      <div class="num-btn" onclick="openSheet('0',9)">0</div>
+      <div class="num-btn" onclick="openSheet('1',9)">1</div>
+      <div class="num-btn" onclick="openSheet('2',9)">2</div>
+      <div class="num-btn" onclick="openSheet('3',9)">3</div>
+      <div class="num-btn" onclick="openSheet('4',9)">4</div>
+      <div class="num-btn" onclick="openSheet('5',9)">5</div>
+      <div class="num-btn" onclick="openSheet('6',9)">6</div>
+      <div class="num-btn" onclick="openSheet('7',9)">7</div>
+      <div class="num-btn" onclick="openSheet('8',9)">8</div>
+      <div class="num-btn" onclick="openSheet('9',9)">9</div>
+    </div>
+
+    <div class="gold-silver">
+      <div class="gs gold" onclick="openSheet('Gold',1.96)">Gold (1.96x)</div>
+      <div class="gs silver" onclick="openSheet('Silver',1.96)">Silver (1.96x)</div>
+    </div>
+  </div>
+
+  <div class="card history">
+    <div style="font-weight:800;margin-bottom:8px">Game History</div>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<!-- bottom sheet -->
+<div class="sheet" id="sheet">
+  <h3 id="sheetTitle">Bet</h3>
+  <input type="number" id="betAmount" placeholder="Enter amount" />
+  <button onclick="submitBet()">Submit</button>
+</div>
+
+<script>
+let balance=10000;
+let historyList=document.getElementById('historyList');
+let sheet=document.getElementById('sheet');
+let currentTarget=null; let currentMulti=1;
+
+function depositDemo(){balance+=1000;updateBal();}
+function updateBal(){document.getElementById('balanceVal').innerText=balance.toFixed(2);}
+
+function openSheet(target,multi){
+  currentTarget=target; currentMulti=multi;
+  document.getElementById('sheetTitle').innerText="Bet on "+target+" (x"+multi+")";
+  document.getElementById('betAmount').value="";
+  sheet.classList.add('active');
+}
+
+function submitBet(){
+  let amt=parseFloat(document.getElementById('betAmount').value);
+  if(isNaN(amt)||amt<=0){alert("Enter valid amount");return;}
+  if(amt>balance){alert("Not enough balance");return;}
+  balance-=amt;updateBal();
+  addHistory(currentTarget,amt,currentMulti);
+  sheet.classList.remove('active');
+}
+
+function addHistory(target,amt,multi){
+  let div=document.createElement('div');
+  div.className="history-item";
+  div.innerHTML="<div class='badge' style='background:#ff8a00'>"+target[0]+"</div>"+
+                "<div style='flex:1'><b>"+target+"</b><br><small>Bet: "+amt+" | x"+multi+"</small></div>"+
+                "<div>"+new Date().toLocaleTimeString()+"</div>";
+  historyList.prepend(div);
+}
+
+/* Timer 1 hour countdown */
+let totalSeconds=3600; 
+let timerEl=document.getElementById('timer');
+function updateTimer(){
+  let h=Math.floor(totalSeconds/3600);
+  let m=Math.floor((totalSeconds%3600)/60);
+  let s=totalSeconds%60;
+  timerEl.innerText=
+    (h<10?"0":"")+h+":"+(m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+  if(totalSeconds>0){totalSeconds--;}
+}
+setInterval(updateTimer,1000);
+updateTimer();
+</script>
+</body>
+</html>
